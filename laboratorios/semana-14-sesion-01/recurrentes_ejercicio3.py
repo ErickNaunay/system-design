@@ -37,3 +37,56 @@ Corran las pruebas con:
 
     pytest test_recurrentes_ejercicio3.py
 """
+from datetime import date, timedelta
+from reservas import CalendarioDeCancha
+
+
+class AgendaDeCancha:
+    def __init__(self, cancha):
+        self.cancha = cancha
+        self.calendarios = {}
+
+    def calendario(self, fecha):
+        if fecha not in self.calendarios:
+            self.calendarios[fecha] = CalendarioDeCancha(
+                self.cancha, fecha
+            )
+
+        return self.calendarios[fecha]
+
+    def reservar_cada_semana(self, id_base, estudiante,
+                            fecha_inicial, inicio, fin, semanas):
+
+        if semanas < 1 or semanas > 12:
+            raise ValueError("cantidad de semanas invalida")
+
+        resultados = []
+
+        for i in range(semanas):
+            fecha = (
+                date.fromisoformat(fecha_inicial)
+                + timedelta(days=7 * i)
+            ).isoformat()
+
+            id_reserva = id_base + "-" + str(i + 1)
+
+            calendario = self.calendario(fecha)
+
+            try:
+                calendario.reservar(
+                    id_reserva, estudiante, inicio, fin
+                )
+                resultado = "reservada"
+
+            except ValueError as error:
+                if str(error) == "franja ocupada":
+                    resultado = "ocupada"
+                elif "limite" in str(error).lower():
+                    resultado = "limite"
+                else:
+                    raise
+
+            resultados.append((fecha, resultado))
+
+        return resultados
+        

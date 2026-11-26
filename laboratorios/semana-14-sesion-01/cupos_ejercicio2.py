@@ -36,3 +36,40 @@ def semana_de(fecha):
     Dos fechas de la misma semana (de lunes a domingo) dan lo mismo."""
     anio, semana, _ = date.fromisoformat(fecha).isocalendar()
     return (anio, semana)
+
+
+class CupoSemanal:
+    def __init__(self):
+        self.reservas = {}
+        self.equipos_oficiales = set()
+
+    def puede_reservar(self, estudiante, fecha):
+        semana = semana_de(fecha)
+        cantidad = 0
+
+        for alumno, semana_reserva in self.reservas.values():
+            if alumno == estudiante and semana_reserva == semana:
+                cantidad += 1
+
+        if estudiante in self.equipos_oficiales:
+            limite = 6
+        else:
+            limite = 3
+
+        return cantidad < limite
+
+    def registrar(self, id_reserva, estudiante, fecha):
+        if not self.puede_reservar(estudiante, fecha):
+            raise ValueError("cupo semanal agotado")
+
+        self.reservas[id_reserva] = (estudiante, semana_de(fecha))
+
+    def cancelar(self, id_reserva):
+        if id_reserva not in self.reservas:
+            raise ValueError("reserva desconocida")
+
+        del self.reservas[id_reserva]
+
+    def registrar_equipo_oficial(self, estudiante):
+        self.equipos_oficiales.add(estudiante)
+        
