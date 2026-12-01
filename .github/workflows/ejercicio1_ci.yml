@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: laboratorios/semana-15-sesion-01
+        working-directory: laboratorios/semana-15-sesion-01/
     steps:
       - name: Bajar el codigo del commit
         uses: actions/checkout@v4
