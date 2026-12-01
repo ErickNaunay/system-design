@@ -13,12 +13,21 @@ name: ReservaU, ejercicio 1
 # TODO 1: cuando corre. En cada push y en cada pull request, solo si cambio
 # algo de la carpeta del laboratorio o este mismo archivo.
 on:
-  workflow_dispatch:
+  push:
+    paths:
+      - 'laboratorios/semana-15-sesion-01'
+      - '.github7workflows/ejercicio1_ci.yml'
+
+  pull_request:
+    paths:
+    - 'laboratorios/semana-15-sesion-01/**'
+    - '.github7workflows/ejercicio1_ci.yml'
+
 
 jobs:
   pruebas:
     runs-on: ubuntu-latest
-    defaults:
+    default:
       run:
         working-directory: laboratorios/semana-15-sesion-01
     steps:
@@ -27,11 +36,13 @@ jobs:
 
       # TODO 2: instalar Python 3.12, la misma version del devcontainer.
       - name: Instalar Python
-        run: python3 --version
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Instalar las dependencias del curso
         run: pip install -r ../../requirements.txt
 
       # TODO 3: correr las pruebas de ReservaU, con -v para ver cada una.
       - name: Correr las pruebas
-        run: echo "Aqui van las pruebas"
+        run: pytest -v 
