@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
                 push:
                   paths:
-                    - "laboratorios/semana15-sesion-01/**"
+                    - "laboratorios/semana-15-sesion-01/**"
                     - "github/workflows/ejercicio1_ci.yml"
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     default:
       run:
-        working-directory: laboratorios/semana15-sesion-01/
+        working-directory: laboratorios/semana-15-sesion-01/
 
     steps:
       - name: Bajar el codigo del commit
