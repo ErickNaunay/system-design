@@ -16,7 +16,7 @@ on:
   push:
     paths:
       - "laboratorios/semana-15-sesion-01/**"
-      - "github/workflows/ejercicio1_ci.yml"
+      - ".github/workflows/ejercicio1_ci.yml"
 
 jobs:
   pruebas:
