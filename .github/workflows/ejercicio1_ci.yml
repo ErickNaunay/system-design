@@ -39,4 +39,25 @@ jobs:
 
       - name: Correr las pruebas
         run: pytest -v
-        
+
+pruebas_e2e:
+  needs: pruebas_unitarias
+  runs_on: ubuntu-latest
+  defaults:
+    run:
+      working_directory: laboratorios/semana-15-sesion-01/
+    steps:
+
+      - name: Bajar el codigo del commit
+        uses: actions/checkout@v4
+
+      - name: Instalar python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      
+      - name: Instalar dependencias
+        run: pip install -r ../../requirements.txt
+
+      - name: Correr las pruebas
+        run: pytest -v   
