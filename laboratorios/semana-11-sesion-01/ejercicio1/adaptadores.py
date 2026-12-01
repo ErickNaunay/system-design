@@ -52,9 +52,27 @@ class RepositorioEnMemoria(RepositorioDeReservas):
         self.reservas = {}
         self.siguiente_numero = 1
 
-    # TODO 3: implementa ocupada, contar_del_estudiante y guardar sobre
-    # el diccionario self.reservas (id -> Reserva). Los ids son "r-1",
-    # "r-2", ..., igual que en SQLite.
+    def ocupada(self, cancha, fecha, hora):
+        return any(
+            reserva.cancha == cancha
+            and reserva.fecha == fecha
+            and reserva.hora == hora
+            for reserva in self.reservas.values()
+        )
+
+    def contar_del_estudiante(self, estudiante, fecha):
+        return sum(
+            reserva.estudiante == estudiante and reserva.fecha == fecha
+            for reserva in self.reservas.values()
+        )
+
+    def guardar(self, estudiante, cancha, fecha, hora):
+        reserva = Reserva(
+            "r-" + str(self.siguiente_numero), estudiante, cancha, fecha, hora
+        )
+        self.reservas[reserva.id] = reserva
+        self.siguiente_numero += 1
+        return reserva
 
 
 CODIGOS_POR_MOTIVO = {
