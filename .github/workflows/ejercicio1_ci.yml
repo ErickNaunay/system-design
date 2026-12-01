@@ -26,7 +26,7 @@ on:
 jobs:
   pruebas:
     runs-on: ubuntu-latest
-    default:
+    defaults:
       run:
         working-directory: laboratorios/semana15-sesion-01/
     
