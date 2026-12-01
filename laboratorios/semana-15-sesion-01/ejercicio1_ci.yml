@@ -48,7 +48,8 @@ jobs:
     needs: pruebas_unitarias
     runs-on: ubuntu-latest
     defaults:
-      working_directory: laboratorios/semana-15-sesion-01/
+      run:
+        working_directory: laboratorios/semana-15-sesion-01/
     steps:
       - name: Bajar el codigo del commit
         uses: actions/checkout@v4
