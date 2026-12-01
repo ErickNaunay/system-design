@@ -13,11 +13,10 @@ name: ReservaU, ejercicio 1
 # TODO 1: cuando corre. En cada push y en cada pull request, solo si cambio
 # algo de la carpeta del laboratorio o este mismo archivo.
 on:
-  workflow_dispatch:
-                push:
-                  paths:
-                    - "laboratorios/semana-15-sesion-01/**"
-                    - "github/workflows/ejercicio1_ci.yml"
+  push:
+    paths:
+      - "laboratorios/semana-15-sesion-01/**"
+      - "github/workflows/ejercicio1_ci.yml"
 
 jobs:
   pruebas:
