@@ -30,7 +30,7 @@ jobs:
       run:
         working-directory: laboratorios/semana-15-semana-01/
     steps:
-      - name: Bakar el codigo del commit
+      - name: Bajar el codigo del commit
         uses: actions/checkout@v4
       
       - name: Instalar python
@@ -50,7 +50,7 @@ jobs:
     defaults:
       working_directory: laboratorios/semana-15-semana-01/
     steps:
-      - name: Bakar el codigo del commit
+      - name: Bajar el codigo del commit
         uses: actions/checkout@v4
       
       - name: Instalar python

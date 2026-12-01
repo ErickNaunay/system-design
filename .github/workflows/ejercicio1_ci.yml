@@ -24,13 +24,13 @@ on:
       - '.github/workflows/ejercicio1_ci.yml'
 
 jobs:
-  pruebas:
+  pruebas_unitarias:
     runs-on: ubuntu-latest
     default:
       run:
         working-directory: laboratorios/semana-15-semana-01/
     steps:
-      - name: Bakar el codigo del commit
+      - name: Bajar el codigo del commit
         uses: actions/checkout@v4
       
       - name: Instalar python
@@ -41,5 +41,25 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r ../../requirements.txt
 
-      - name: Correr las pruebas
+      - name: Correr las pruebas unitarias
         run: pytest -v
+
+  pruebas_e2e:
+    needs: pruebas_unitarias
+    runs-on: ubuntu-latest
+    defaults:
+      working_directory: laboratorios/semana-15-semana-01/
+    steps:
+      - name: Bajar el codigo del commit
+        uses: actions/checkout@v4
+      
+      - name: Instalar python
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.12
+
+      - name: Instalar dependencias
+        run: pip install -r ../../requirements.txt
+
+      - name: Correr las pruebas e2e
+        run: pytest -m e2e -v
