@@ -9,6 +9,17 @@ otro, el doble miente.
     pytest test_contrato_repositorio_ejercicio2.py -v
 """
 
+"""Ejercicio 2: las pruebas de contrato del repositorio.
+
+El servicio se prueba rapido con RepositorioEnMemoria, un doble de prueba.
+Eso solo vale si el doble se comporta igual que RepositorioSQLite. Estas
+pruebas corren dos veces cada una, una con cada repositorio (la fixture
+`repositorio` tiene dos parametros): si una pasa con uno y falla con el
+otro, el doble miente.
+
+    pytest test_contrato_repositorio_ejercicio2.py -v
+"""
+
 import sqlite3
 
 import pytest
@@ -32,13 +43,45 @@ def test_guardar_y_buscar(repositorio):
     assert repositorio.buscar("r1") == ("ana", "2026-11-17")
 
 
-# TODO 1: buscar una reserva que no existe devuelve None.
+def test_buscar_inexistente_devuelve_none(repositorio):
+    assert repositorio.buscar("no-existe") is None
 
-# TODO 2: contar_en_semana cuenta solo las del estudiante en esa semana:
-# guarda dos de ana en la semana del 16 de noviembre, una de ana en la del
-# 23 y una de beto en la del 16, y comprueba los tres conteos.
 
-# TODO 3: guardar dos veces el mismo id lanza sqlite3.IntegrityError
-# (con pytest.raises).
+def test_contar_en_semana_solo_cuenta_al_estudiante_en_esa_semana(repositorio):
+    repositorio.guardar("r1", "ana", "2026-11-17")
+    repositorio.guardar("r2", "ana", "2026-11-19")
+    repositorio.guardar("r3", "ana", "2026-11-24")
+    repositorio.guardar("r4", "beto", "2026-11-18")
 
-# TODO 4: puntos_de suma todos los puntos del estudiante (0 si no tiene).
+    semana_16 = semana_de("2026-11-17")
+    semana_23 = semana_de("2026-11-24")
+
+    assert repositorio.contar_en_semana("ana", semana_16) == 2
+    assert repositorio.contar_en_semana("ana", semana_23) == 1
+    assert repositorio.contar_en_semana("beto", semana_16) == 1
+
+def test_guardar_mismo_id_dos_veces_lanza_integrity_error(repositorio):
+    repositorio.guardar("r1", "ana", "2026-11-17")
+
+    with pytest.raises(sqlite3.IntegrityError):
+        repositorio.guardar("r1", "ana", "2026-11-18")
+
+
+def test_puntos_de_suma_todos_los_puntos(repositorio):
+    repositorio.sumar_puntos("ana", 2)
+    repositorio.sumar_puntos("ana", 3)
+
+    assert repositorio.puntos_de("ana") == 5
+
+
+def test_puntos_de_sin_puntos_es_cero(repositorio):
+    assert repositorio.puntos_de("beto") == 0
+
+def test_borrar_solo_borra_esa_reserva(repositorio):
+    repositorio.guardar("r1", "ana", "2026-11-17")
+    repositorio.guardar("r2", "ana", "2026-11-19")
+
+    repositorio.borrar("r1")
+
+    assert repositorio.buscar("r1") is None
+    assert repositorio.buscar("r2") == ("ana", "2026-11-19")

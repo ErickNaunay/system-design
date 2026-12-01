@@ -15,9 +15,64 @@ Anota en la bitacora del README, por cada prueba: con que mensaje fallo,
 que cambiaste para que pase, y que refactorizaste.
 """
 
+import pytest
 from cupos_ejercicio2 import CupoSemanal
 
 
 def test_sin_reservas_puede_reservar():
     cupo = CupoSemanal()
-    assert cupo.puede_reservar("ana", "2026-11-16")
+    assert cupo.puede_reservar("Ana", "2026-11-16")
+
+
+def test_con_dos_reservas_todavia_puede():
+    cupo = CupoSemanal()
+    cupo.registrar("r1", "Ana", "2026-11-16")
+    cupo.registrar("r2", "Ana", "2026-11-17")
+    assert cupo.puede_reservar("Ana", "2026-11-18")
+
+
+def test_con_tres_reservas_ya_no_puede():
+    cupo = CupoSemanal()
+    cupo.registrar("r1", "Ana", "2026-11-16")
+    cupo.registrar("r2", "Ana", "2026-11-17")
+    cupo.registrar("r3", "Ana", "2026-11-18")
+    assert not cupo.puede_reservar("ana", "2026-11-19")
+
+
+def test_las_reservas_de_otra_semana_no_cuentan():
+    cupo = CupoSemanal()
+    cupo.registrar("r1", "Ana", "2026-11-16")
+    cupo.registrar("r2", "Ana", "2026-11-17")
+    cupo.registrar("r3", "Ana", "2026-11-18")
+    assert not cupo.puede_reservar("Ana", "2026-11-22")
+    assert cupo.puede_reservar("Ana", "2026-11-23")
+
+
+def test_cancelar_libera_el_lugar():
+    cupo = CupoSemanal()
+    cupo.registrar("r1", "Ana", "2026-11-16")
+    cupo.registrar("r2", "Ana", "2026-11-17")
+    cupo.registrar("r3", "Ana", "2026-11-18")
+    cupo.cancelar("r2")
+    assert cupo.puede_reservar("Ana", "2026-11-19")
+
+
+def test_equipo_oficial_puede_tener_seis_pero_no_siete():
+    cupo = CupoSemanal()
+    cupo.registrar_equipo_oficial("Tigres")
+    for numero in range(6):
+        cupo.registrar("r" + str(numero), "Tigres", "2026-11-16")
+    assert not cupo.puede_reservar("Tigres", "2026-11-17")
+    with pytest.raises(ValueError):
+        cupo.registrar("r6", "Tigres", "2026-11-17")
+
+
+def test_la_cuarta_reserva_lanza_error_y_no_se_registra():
+    cupo = CupoSemanal()
+    cupo.registrar("r1", "Ana", "2026-11-16")
+    cupo.registrar("r2", "Ana", "2026-11-17")
+    cupo.registrar("r3", "Ana", "2026-11-18")
+    with pytest.raises(ValueError):
+        cupo.registrar("r4", "Ana", "2026-11-19")
+    cupo.cancelar("r1")
+    assert cupo.puede_reservar("Ana", "2026-11-19")

@@ -37,3 +37,47 @@ Corran las pruebas con:
 
     pytest test_recurrentes_ejercicio3.py
 """
+
+from datetime import date, timedelta
+from reservas import CalendarioDeCancha
+
+MINIMO_SEMANAS = 1
+MAXIMO_SEMANAS = 12
+
+
+def sumar_dias(fecha, dias):
+    return (date.fromisoformat(fecha) + timedelta(days=dias)).isoformat()
+
+
+class AgendaDeCancha:
+
+    def __init__(self, cancha):
+        self.cancha = cancha
+        self._calendarios = {}   
+
+    def calendario(self, fecha):
+        if fecha not in self._calendarios:
+            self._calendarios[fecha] = CalendarioDeCancha(self.cancha, fecha)
+        return self._calendarios[fecha]
+
+    def reservar_cada_semana(self, id_base, estudiante, fecha_inicial, inicio, fin, semanas):
+        if semanas < MINIMO_SEMANAS or semanas > MAXIMO_SEMANAS:
+            raise ValueError("semanas fuera de rango")
+
+        resultados = []
+        for numero in range(1, semanas + 1):
+            fecha = sumar_dias(fecha_inicial, 7 * (numero - 1))
+            calendario = self.calendario(fecha)
+
+            if not calendario.esta_libre(inicio, fin):
+                resultados.append((fecha, "ocupada"))
+            else:
+                try:
+                    calendario.reservar(id_base + "-" + str(numero), estudiante, inicio, fin)
+                    resultados.append((fecha, "reservada"))
+                except ValueError as error:
+                    if str(error) == "limite de horas alcanzado":
+                        resultados.append((fecha, "limite"))
+                    else:
+                        raise
+        return resultados
