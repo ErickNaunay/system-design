@@ -1,0 +1,32 @@
+name: ReservaU, ejercicio 1
+
+on:
+  push:
+    paths:
+      - 'laboratorios/semana-15-sesion-01/**'
+      - '.github/workflows/ejercicio1_ci.yml'
+  pull_request:
+    paths:
+      - 'laboratorios/semana-15-sesion-01/**'
+      - '.github/workflows/ejercicio1_ci.yml'
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: laboratorios/semana-15-sesion-01
+    steps:
+      - name: Bajar el codigo del commit
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar las dependencias del curso
+        run: pip install -r ../../requirements.txt
+
+      - name: Correr las pruebas
+        run: pytest -v

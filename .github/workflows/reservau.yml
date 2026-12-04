@@ -1,0 +1,67 @@
+name: ReservaU, ejercicio 3
+
+on:
+  push:
+    paths:
+      - 'laboratorios/semana-15-sesion-01/**'
+      - '.github/workflows/reservau.yml'
+  pull_request:
+    paths:
+      - 'laboratorios/semana-15-sesion-01/**'
+      - '.github/workflows/reservau.yml'
+
+jobs:
+  rapidas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: laboratorios/semana-15-sesion-01
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r ../../requirements.txt
+      - name: Pruebas unitarias y de integracion
+        run: pytest -m "not e2e" -v
+
+  punta_a_punta:
+    needs: rapidas
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: laboratorios/semana-15-sesion-01
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r ../../requirements.txt
+      - name: Pruebas de punta a punta
+        run: pytest -m e2e -v
+
+  entregar:
+    needs: punta_a_punta
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir imagen Docker
+        run: docker build -t ghcr.io/wilkarr/reservau:${{ github.sha }} laboratorios/semana-15-sesion-01
+
+      - name: Probar imagen Docker
+        run: docker run --rm ghcr.io/wilkarr/reservau:${{ github.sha }}
+
+      - name: Iniciar sesion en GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar imagen Docker
+        run: docker push ghcr.io/wilkarr/reservau:${{ github.sha }}
