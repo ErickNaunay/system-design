@@ -53,6 +53,7 @@ class RepositorioEnMemoria(RepositorioDeReservas):
         self.reservas = {}
         self.siguiente_numero = 1
 
+ 
     def ocupada(self, cancha, fecha, hora):
         for reserva in self.reservas.values():
             if reserva.cancha == cancha and reserva.fecha == fecha and reserva.hora == hora:
@@ -100,11 +101,10 @@ class ApiHttp:
 
 
 class NotificadorEnMemoria(Notificador):
-    # TODO 2: guarda cada notificacion en la lista self.enviados como una
-    # tupla (estudiante, mensaje), en el orden en que llegan.
     def __init__(self):
         self.enviados = []
-
+    def notificar(self, estudiante, mensaje):
+        self.enviados.append((estudiante, mensaje))
 
 class AdaptadorDeMensajeria:
     """Atiende mensajes de un chat. El estudiante escribe, por ejemplo,
@@ -114,10 +114,13 @@ class AdaptadorDeMensajeria:
         self.reservar_cancha = reservar_cancha
 
     def atender(self, estudiante, texto):
-        # TODO 3: separa el texto en palabras. Si no son exactamente 4, la
-        # primera no es "reservar" o la cuarta no son solo digitos,
-        # responde "No entendi. Escribe: reservar <cancha> <fecha> <hora>".
-        # Si no, llama al caso de uso y responde
-        # "Listo: reserva r-1, cancha-1, 2026-11-10 a las 18:00" o
-        # "No se pudo reservar: hora ocupada" (con el motivo que sea).
-        raise NotImplementedError
+        partes = texto.split()
+        ayuda = "No entendi. Escribe: reservar <cancha> <fecha> <hora>"
+        if len(partes) != 4 or partes[0] != "reservar" or not partes[3].isdigit():
+            return ayuda
+        _, cancha, fecha, hora = partes
+        resultado = self.reservar_cancha.ejecutar(estudiante, cancha, fecha, int(hora))
+        if resultado["estado"] == "rechazada":
+            return "No se pudo reservar: " + resultado["motivo"]
+        reserva = resultado["reserva"]
+        return "Listo: reserva " + reserva.id + ", " + cancha + ", " + fecha + " a las " + texto_de_hora(int(hora))
