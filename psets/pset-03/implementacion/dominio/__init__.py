@@ -1,0 +1,1 @@
+"""Capa de Dominio puro de ReservaU (Bounded Contexts: Reservas y Pagos)."""

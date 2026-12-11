@@ -19,6 +19,7 @@ y las pruebas con:
     pytest test_canales_ejercicio1.py
 """
 
+
 from calendario_eventos import CalendarioConEventos, ObservadorDeReservas
 from conexiones import ConexionSimulada
 
@@ -36,7 +37,16 @@ class Canales:
         # existe). Si ya estaba suscrita a ese tema, no la agregues otra
         # vez. Escribe tambien desuscribir(tema, conexion), que la quita
         # si esta.
-        raise NotImplementedError
+
+        if tema not in self.suscritos:
+            self.suscritos[tema] = []
+
+        if conexion not in self.suscritos[tema]:
+            self.suscritos[tema].append(conexion)
+
+    def desuscribir(self, tema, conexion):
+        if conexion in self.suscritos.get(tema, []):
+            self.suscritos[tema].remove(conexion)
 
     def suscriptores(self, tema):
         return len(self.suscritos.get(tema, []))
@@ -45,8 +55,13 @@ class Canales:
         # TODO 2: envia el mensaje a cada conexion suscrita al tema y devuelve
         # cuantas lo recibieron (enviar devuelve True o False). Un tema
         # sin suscriptores devuelve 0.
-        raise NotImplementedError
 
+        entregados = 0
+        for conexion in self.suscritos.get(tema, []):
+            if conexion.enviar(mensaje):
+                entregados += 1
+
+        return entregados
 
 class PublicadorDeDisponibilidad(ObservadorDeReservas):
     def __init__(self, canales, fecha):
@@ -58,6 +73,16 @@ class PublicadorDeDisponibilidad(ObservadorDeReservas):
     # fecha (tema_de), y al_liberarse publica "libre 18-19", con las horas
     # de la franja. Guarda en self.ultimos_entregados lo que devolvio
     # publicar.
+
+    def al_ocuparse(self, cancha, franja):
+        text = f"ocupada {franja.inicio}-{franja.fin}"
+        tema = tema_de(cancha, franja.fecha)
+        self.ultimos_entregados = self.canales.publicar(tema, text)
+
+    def al_liberarse(self, cancha, franja):
+        text = f"libre {franja.inicio}-{franja.fin}"
+        tema = tema_de(cancha, franja.fecha)
+        self.ultimos_entregados = self.canales.publicar(tema, text)
 
 
 if __name__ == "__main__":
